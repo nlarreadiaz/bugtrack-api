@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Build output
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
