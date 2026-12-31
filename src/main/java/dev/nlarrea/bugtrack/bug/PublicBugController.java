@@ -2,6 +2,7 @@ package dev.nlarrea.bugtrack.bug;
 
 import dev.nlarrea.bugtrack.bug.dto.BugResponse;
 import dev.nlarrea.bugtrack.bug.dto.CreateBugRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,7 +25,7 @@ public class PublicBugController {
 
     @PostMapping("/reports")
     @ResponseStatus(HttpStatus.CREATED)
-    public BugResponse report(@RequestBody CreateBugRequest request) {
+    public BugResponse report(@Valid @RequestBody CreateBugRequest request) {
         return bugService.createFromWeb(request);
     }
 
