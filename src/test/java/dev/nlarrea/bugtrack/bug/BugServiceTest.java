@@ -2,11 +2,15 @@ package dev.nlarrea.bugtrack.bug;
 
 import dev.nlarrea.bugtrack.bug.dto.BugResponse;
 import dev.nlarrea.bugtrack.bug.dto.CreateBugRequest;
+import dev.nlarrea.bugtrack.bug.dto.PageResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -60,6 +64,18 @@ class BugServiceTest {
                 .thenReturn(List.of(bug));
 
         assertThat(bugService.findPublicBoard()).containsExactly(BugResponse.from(bug));
+    }
+
+    @Test
+    void searchReturnsRequestedPageNewestFirst() {
+        Bug bug = bugWithStatus(BugStatus.OPEN);
+        PageRequest secondPage = PageRequest.of(1, 5, Sort.by("createdAt", "id").descending());
+        when(bugRepository.search(BugStatus.OPEN, null, BugOrigin.WEB, secondPage))
+                .thenReturn(new PageImpl<>(List.of(bug), secondPage, 6));
+
+        PageResponse<BugResponse> response = bugService.search(BugStatus.OPEN, null, BugOrigin.WEB, 1, 5);
+
+        assertThat(response).isEqualTo(new PageResponse<>(List.of(BugResponse.from(bug)), 1, 5, 6, 2));
     }
 
     @Test

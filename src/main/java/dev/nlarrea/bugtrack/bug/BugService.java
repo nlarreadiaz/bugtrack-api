@@ -2,6 +2,10 @@ package dev.nlarrea.bugtrack.bug;
 
 import dev.nlarrea.bugtrack.bug.dto.BugResponse;
 import dev.nlarrea.bugtrack.bug.dto.CreateBugRequest;
+import dev.nlarrea.bugtrack.bug.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +18,9 @@ public class BugService {
 
     private static final Set<BugStatus> PUBLIC_STATUSES =
             Set.of(BugStatus.OPEN, BugStatus.IN_PROGRESS, BugStatus.RESOLVED);
+
+    // The id breaks ties, so a bug never appears on two pages
+    private static final Sort NEWEST_FIRST = Sort.by("createdAt", "id").descending();
 
     private final BugRepository bugRepository;
 
@@ -31,10 +38,11 @@ public class BugService {
         return create(request, BugOrigin.STORYTEST_AI, BugStatus.PENDING_REVIEW);
     }
 
-    public List<BugResponse> findAll() {
-        return bugRepository.findAllByOrderByCreatedAtDesc().stream()
-                .map(BugResponse::from)
-                .toList();
+    public PageResponse<BugResponse> search(
+            BugStatus status, BugPriority priority, BugOrigin origin, int page, int size) {
+        Page<Bug> bugs = bugRepository.search(
+                status, priority, origin, PageRequest.of(page, size, NEWEST_FIRST));
+        return PageResponse.from(bugs.map(BugResponse::from));
     }
 
     public List<BugResponse> findPublicBoard() {
