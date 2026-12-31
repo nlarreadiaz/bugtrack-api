@@ -28,7 +28,7 @@ public class BugService {
 
     @Transactional
     public BugResponse createFromStoryTestAi(CreateBugRequest request) {
-        return create(request, BugOrigin.STORYTEST_AI, BugStatus.OPEN);
+        return create(request, BugOrigin.STORYTEST_AI, BugStatus.PENDING_REVIEW);
     }
 
     public List<BugResponse> findAll() {

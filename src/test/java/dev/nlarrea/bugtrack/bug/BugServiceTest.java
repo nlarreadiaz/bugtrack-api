@@ -43,13 +43,13 @@ class BugServiceTest {
     }
 
     @Test
-    void storyTestAiBugsStartOpen() {
+    void storyTestAiBugsWaitForReview() {
         when(bugRepository.save(any(Bug.class))).thenAnswer(call -> call.getArgument(0));
 
         BugResponse response = bugService.createFromStoryTestAi(REQUEST);
 
         assertThat(response.origin()).isEqualTo(BugOrigin.STORYTEST_AI);
-        assertThat(response.status()).isEqualTo(BugStatus.OPEN);
+        assertThat(response.status()).isEqualTo(BugStatus.PENDING_REVIEW);
     }
 
     @Test
