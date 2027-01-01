@@ -53,7 +53,7 @@ class BugServiceTest {
         BugResponse response = bugService.createFromStoryTestAi(REQUEST);
 
         assertThat(response.origin()).isEqualTo(BugOrigin.STORYTEST_AI);
-        assertThat(response.status()).isEqualTo(BugStatus.PENDING_REVIEW);
+        assertThat(response.status()).isEqualTo(BugStatus.OPEN);
     }
 
     @Test

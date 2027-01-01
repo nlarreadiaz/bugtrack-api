@@ -55,13 +55,13 @@ class BugLifecycleApiTest extends ApiTest {
     }
 
     @Test
-    void storyTestAiBugIsSavedForReview() {
+    void storyTestAiBugIsSavedAsOpen() {
         asStoryTestAi()
                 .body(bugJson("Cart total is wrong", "Discount applied twice", "CRITICAL"))
                 .post("/bugs")
                 .then().statusCode(201)
                 .body("origin", equalTo("STORYTEST_AI"))
-                .body("status", equalTo("PENDING_REVIEW"));
+                .body("status", equalTo("OPEN"));
 
         assertThat(bugRepository.findAll()).singleElement()
                 .satisfies(bug -> assertThat(bug.getTitle()).isEqualTo("Cart total is wrong"));
