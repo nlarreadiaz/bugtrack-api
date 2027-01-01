@@ -34,8 +34,9 @@ public class BugService {
     }
 
     @Transactional
+    // StoryTest AI is trusted, so its bugs skip the review. The administrator can still reject them
     public BugResponse createFromStoryTestAi(CreateBugRequest request) {
-        return create(request, BugOrigin.STORYTEST_AI, BugStatus.PENDING_REVIEW);
+        return create(request, BugOrigin.STORYTEST_AI, BugStatus.OPEN);
     }
 
     public PageResponse<BugResponse> search(
