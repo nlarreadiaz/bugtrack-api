@@ -1,0 +1,6 @@
+# Only these files go into the image. Everything else stays out, including .env
+*
+!.mvn
+!mvnw
+!pom.xml
+!src/main
