@@ -37,6 +37,8 @@ class InvalidDataApiTest extends ApiTest {
                 argumentSet("description too long", bugJson("Title", "a".repeat(5001), "LOW"), "description"),
                 argumentSet("null character in description", bugJson("Title", "a\\u0000b", "LOW"), "description"),
                 argumentSet("unknown priority", bugJson("Title", "Text", "URGENT"), "priority"),
+                argumentSet("priority as a number",
+                        "{\"title\": \"Title\", \"description\": \"Text\", \"priority\": 0}", "priority"),
                 argumentSet("missing priority", "{\"title\": \"Title\", \"description\": \"Text\"}", "priority"));
     }
 
@@ -62,11 +64,16 @@ class InvalidDataApiTest extends ApiTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"page=-1", "size=0", "size=101", "page=abc", "status=FOO", "priority=FOO", "origin=FOO"})
+    @ValueSource(strings = {"page=-1", "page=1000001", "size=0", "size=101", "page=abc", "status=FOO", "priority=FOO", "origin=FOO"})
     void rejectsInvalidSearch(String query) {
         asAdmin().get("/bugs?" + query)
                 .then().statusCode(400)
                 .contentType("application/problem+json");
+    }
+
+    @Test
+    void acceptsTheLastAllowedPage() {
+        asAdmin().get("/bugs?page=1000000&size=100").then().statusCode(200);
     }
 
     @Test

@@ -40,7 +40,7 @@ public class BugController {
             @RequestParam(required = false) BugStatus status,
             @RequestParam(required = false) BugPriority priority,
             @RequestParam(required = false) BugOrigin origin,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return bugService.search(status, priority, origin, page, size);
     }
