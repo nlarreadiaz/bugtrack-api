@@ -1,0 +1,32 @@
+name: CI
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Testcontainers starts PostgreSQL with the Docker already installed on the runner
+      - run: ./mvnw -B verify
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The same steps as in the README, to prove that they work on a clean machine
+      - run: cp .env.example .env
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - run: curl --fail --silent --show-error --location --output /dev/null http://localhost:8080/swagger-ui.html
+      - if: failure()
+        run: docker compose logs
