@@ -10,6 +10,10 @@ spring:
   web:
     locale: en
     locale-resolver: fixed
+  jackson:
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true
   jpa:
     open-in-view: false
     hibernate:
