@@ -1,21 +1,29 @@
 package dev.nlarrea.bugtrack.bug;
 
 import dev.nlarrea.bugtrack.bug.dto.CreateBugRequest;
+import dev.nlarrea.bugtrack.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.Duration;
+
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PublicBugController.class)
+@Import(SecurityConfig.class)
 class PublicBugControllerTest {
 
     @Autowired
@@ -23,6 +31,9 @@ class PublicBugControllerTest {
 
     @MockitoBean
     private BugService bugService;
+
+    @MockitoBean
+    private ReportLimiter reportLimiter;
 
     @Test
     void acceptsValidReport() throws Exception {
@@ -63,6 +74,19 @@ class PublicBugControllerTest {
         report("{\"title\":")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Request body is missing or is not valid JSON"));
+    }
+
+    @Test
+    void stopsVisitorsWhoSendTooManyReports() throws Exception {
+        doThrow(new TooManyReportsException(Duration.ofMinutes(10)))
+                .when(reportLimiter).registerReport("127.0.0.1");
+
+        report(bodyWithTitle("Login fails"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "600"))
+                .andExpect(jsonPath("$.detail").value("Too many reports. Try again later"));
+
+        verifyNoInteractions(bugService);
     }
 
     private static String bodyWithTitle(String title) {

@@ -14,3 +14,15 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+# Empty by default: SecurityProperties then stops the application if a variable is missing
+bugtrack:
+  security:
+    admin-username: ${ADMIN_USERNAME:}
+    admin-password: ${ADMIN_PASSWORD:}
+    jwt-secret: ${JWT_SECRET:}
+    jwt-duration: 1h
+    storytest-api-key: ${STORYTEST_API_KEY:}
+  reports:
+    max-per-visitor: 5
+    window: 1h
