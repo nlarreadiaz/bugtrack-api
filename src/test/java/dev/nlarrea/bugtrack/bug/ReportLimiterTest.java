@@ -27,7 +27,7 @@ class ReportLimiterTest {
 
     @BeforeEach
     void allowTwoReportsPerHour() {
-        limiter = new ReportLimiter(new ReportLimitProperties(2, Duration.ofHours(1)), clock);
+        limiter = new ReportLimiter(new ReportLimitProperties(2, Duration.ofHours(1), ""), clock);
         when(clock.instant()).thenReturn(START);
         limiter.registerReport("visitor");
         limiter.registerReport("visitor");
