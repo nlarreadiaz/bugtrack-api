@@ -1,7 +1,10 @@
-# Test-only values: tests must not need a .env file
+# Test-only values for the variables that normally come from .env
+ADMIN_USERNAME: test-admin
+ADMIN_PASSWORD: test-password
+JWT_SECRET: test-jwt-secret-with-at-least-32-characters
+STORYTEST_API_KEY: test-api-key-with-at-least-32-characters
+
+# All tests share one IP, so the limit is high. ReportLimitApiTest checks the limit itself.
 bugtrack:
-  security:
-    admin-username: test-admin
-    admin-password: test-password
-    jwt-secret: test-jwt-secret-with-at-least-32-characters
-    storytest-api-key: test-api-key-with-at-least-32-characters
+  reports:
+    max-per-visitor: 1000
