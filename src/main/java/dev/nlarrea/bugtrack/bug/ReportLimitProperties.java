@@ -5,5 +5,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 
 @ConfigurationProperties("bugtrack.reports")
-public record ReportLimitProperties(int maxPerVisitor, Duration window) {
+public record ReportLimitProperties(int maxPerVisitor, Duration window, String visitorIpHeader) {
 }

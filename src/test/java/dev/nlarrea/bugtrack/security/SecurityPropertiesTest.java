@@ -17,7 +17,8 @@ class SecurityPropertiesTest {
                     "bugtrack.security.admin-password=password",
                     "bugtrack.security.jwt-secret=" + "a".repeat(32),
                     "bugtrack.security.jwt-duration=1h",
-                    "bugtrack.security.storytest-api-key=" + "b".repeat(32));
+                    "bugtrack.security.storytest-api-key=" + "b".repeat(32),
+                    "bugtrack.security.web-origin=https://nlarrea.dev");
 
     @Test
     void startsWithValidValues() {
@@ -31,7 +32,8 @@ class SecurityPropertiesTest {
             "jwt-secret=",
             "jwt-secret=only-31-characters-is-not-enoug",
             "storytest-api-key=",
-            "storytest-api-key=short"
+            "storytest-api-key=short",
+            "web-origin="
     })
     void refusesToStartWithMissingOrWeakSecrets(String property) {
         application.withPropertyValues("bugtrack.security." + property)

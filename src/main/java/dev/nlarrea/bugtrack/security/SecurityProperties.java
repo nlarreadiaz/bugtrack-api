@@ -16,5 +16,6 @@ public record SecurityProperties(
         @NotBlank String adminPassword,
         @NotNull @Size(min = 32) String jwtSecret,
         @NotNull Duration jwtDuration,
-        @NotNull @Size(min = 32) String storytestApiKey) {
+        @NotNull @Size(min = 32) String storytestApiKey,
+        @NotBlank String webOrigin) {
 }

@@ -30,6 +30,10 @@ bugtrack:
     jwt-secret: ${JWT_SECRET:}
     jwt-duration: 1h
     storytest-api-key: ${STORYTEST_API_KEY:}
+    # The only website whose pages can call /public/**
+    web-origin: ${WEB_ORIGIN:https://nlarrea.dev}
   reports:
     max-per-visitor: 5
     window: 1h
+    # Only behind a proxy: the header where it puts the real IP of the visitor
+    visitor-ip-header: ${VISITOR_IP_HEADER:}
