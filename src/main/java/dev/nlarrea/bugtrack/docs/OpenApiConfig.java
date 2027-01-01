@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(info = @Info(
         title = "BugTrack API",
-        version = "1.0.0",
+        version = "1.1.0",
         description = "Small Jira-like bug tracker. Errors use the Problem Details format (RFC 9457)."))
 @SecurityScheme(
         name = OpenApiConfig.ADMIN_TOKEN,
