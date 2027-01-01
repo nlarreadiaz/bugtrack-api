@@ -1,0 +1,24 @@
+# Extra settings to publish the API on the internet with Cloudflare Tunnel:
+# docker compose -f compose.yaml -f compose.online.yaml up --build --detach --wait
+services:
+  app:
+    restart: unless-stopped
+    environment:
+      # Cloudflare writes the real IP of the visitor in this header
+      VISITOR_IP_HEADER: CF-Connecting-IP
+      # Trust the tunnel when it says that the visitor used HTTPS
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+
+  db:
+    restart: unless-stopped
+
+  # Connects to Cloudflare from the inside, so the router needs no open ports
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Copy it from the Cloudflare dashboard to .env}
+    depends_on:
+      app:
+        condition: service_healthy

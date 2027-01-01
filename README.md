@@ -8,7 +8,9 @@ A small Jira-like bug tracker, built as a REST API with Java and Spring Boot.
 - **The administrator** logs in, reviews each report and moves it through its life cycle.
 - **StoryTest AI**, a QA agent, creates bugs with its own API key.
 
-Nothing is public until the administrator approves it.
+Reports from visitors are not public until the administrator approves them. Bugs from StoryTest AI go straight to the board.
+
+You can see it working in the live board of [nlarrea.dev](https://nlarrea.dev/#board).
 
 **Built with:** Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA, PostgreSQL 18, Flyway, Docker, JUnit, Mockito, RestAssured, Testcontainers, Swagger and GitHub Actions.
 
@@ -78,7 +80,8 @@ Controllers only handle HTTP, services hold the rules and repositories talk to t
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING_REVIEW
+    [*] --> PENDING_REVIEW: visitor
+    [*] --> OPEN: StoryTest AI
     PENDING_REVIEW --> OPEN
     PENDING_REVIEW --> REJECTED
     OPEN --> IN_PROGRESS
@@ -185,6 +188,21 @@ Every error has the same JSON format, [Problem Details (RFC 9457)](https://www.r
 - The administrator's password is checked against a BCrypt hash.
 - Tokens are signed with HS256 and expire after one hour.
 - Any route that is not listed in `SecurityConfig` is closed.
+- Browsers only let pages of [nlarrea.dev](https://nlarrea.dev) call `/public/**` (CORS). Set `WEB_ORIGIN` to use another website.
+
+## Publish it online
+
+The API runs on a home server with Ubuntu, behind [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/). The tunnel connects from the inside, so the router needs no open ports.
+
+1. Create a tunnel in the Cloudflare dashboard and point its public hostname to `http://app:8080`.
+2. In `.env`, set your own passwords and keys, and copy the token of the tunnel to `TUNNEL_TOKEN`.
+3. Start the API, the database and the tunnel:
+
+```bash
+docker compose -f compose.yaml -f compose.online.yaml up --build --detach --wait
+```
+
+Behind the tunnel every request comes from the same IP, so `compose.online.yaml` tells the API to read the real one from the `CF-Connecting-IP` header.
 
 ## Development and tests
 
@@ -204,8 +222,7 @@ On every push, GitHub Actions runs all the tests and starts the API with Docker 
 
 ## Roadmap
 
-- Connect it to [nlarrea.dev](https://nlarrea.dev) (needs CORS) and to StoryTest AI.
-- Publish it online, and read the real IP of each visitor behind a proxy. With Docker, visitors may share the same IP and the same report limit.
+- Let StoryTest AI send the bugs it finds.
 - Share the report limit between several instances of the API.
 - Limit failed login attempts.
 - Add pages to the public board.
