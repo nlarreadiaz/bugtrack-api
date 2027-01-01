@@ -2,6 +2,7 @@ package dev.nlarrea.bugtrack.bug;
 
 import dev.nlarrea.bugtrack.bug.dto.BugResponse;
 import dev.nlarrea.bugtrack.bug.dto.CreateBugRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,14 +19,17 @@ import java.util.List;
 public class PublicBugController {
 
     private final BugService bugService;
+    private final ReportLimiter reportLimiter;
 
-    public PublicBugController(BugService bugService) {
+    public PublicBugController(BugService bugService, ReportLimiter reportLimiter) {
         this.bugService = bugService;
+        this.reportLimiter = reportLimiter;
     }
 
     @PostMapping("/reports")
     @ResponseStatus(HttpStatus.CREATED)
-    public BugResponse report(@Valid @RequestBody CreateBugRequest request) {
+    public BugResponse report(@Valid @RequestBody CreateBugRequest request, HttpServletRequest httpRequest) {
+        reportLimiter.registerReport(httpRequest.getRemoteAddr());
         return bugService.createFromWeb(request);
     }
 
