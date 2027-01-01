@@ -4,6 +4,10 @@ import dev.nlarrea.bugtrack.bug.dto.BugResponse;
 import dev.nlarrea.bugtrack.bug.dto.ChangeStatusRequest;
 import dev.nlarrea.bugtrack.bug.dto.CreateBugRequest;
 import dev.nlarrea.bugtrack.bug.dto.PageResponse;
+import dev.nlarrea.bugtrack.docs.OpenApiConfig;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Bugs")
 @RestController
 @RequestMapping("/bugs")
 public class BugController {
@@ -28,6 +33,8 @@ public class BugController {
         this.bugService = bugService;
     }
 
+    @Operation(summary = "List and filter bugs (administrator)")
+    @SecurityRequirement(name = OpenApiConfig.ADMIN_TOKEN)
     @GetMapping
     public PageResponse<BugResponse> search(
             @RequestParam(required = false) BugStatus status,
@@ -38,12 +45,16 @@ public class BugController {
         return bugService.search(status, priority, origin, page, size);
     }
 
+    @Operation(summary = "Create a bug (StoryTest AI)")
+    @SecurityRequirement(name = OpenApiConfig.API_KEY)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BugResponse create(@Valid @RequestBody CreateBugRequest request) {
         return bugService.createFromStoryTestAi(request);
     }
 
+    @Operation(summary = "Approve a bug or change its status (administrator)")
+    @SecurityRequirement(name = OpenApiConfig.ADMIN_TOKEN)
     @PatchMapping("/{id}")
     public BugResponse changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeStatusRequest request) {
         return bugService.changeStatus(id, request.status());
